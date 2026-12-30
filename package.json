@@ -1,0 +1,23 @@
+{
+  "name": "ratata",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ratata: A Rat's Life. A free 3D rat life simulator for phones, tablets and laptops.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:single": "vite build --mode single",
+    "preview": "vite preview",
+    "test": "sh tests/par.sh"
+  },
+  "dependencies": {
+    "@fontsource-variable/grandstander": "^6.0.1",
+    "@fontsource/chango": "^6.0.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

@@ -1,0 +1,7 @@
+node_modules
+dist
+dist-single
+tests/shots
+.DS_Store
+dist-cloud
+.env.local
