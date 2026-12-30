@@ -3,7 +3,7 @@ export const fresh = () => ({
   v: 1, profile: null, coins: 0, up: {}, ab: {}, owned: {}, chapters: {}, unlocked: 1, goals: {}, flags: {}, events: [],
   stats: { coinsPicked: 0, coinsEarned: 0, cheese: 0, chewed: 0, deaths: 0, faints: 0, climbed: 0, jumps: 0, traps: 0, shifts: 0, sleeps: 0, stars: 0 },
   needs: { belly: 80, teeth: 20 }, age: 1, gen: 1, ancestors: [], mineAt: 0, daily: '', introSeen: false, tips: {},
-  settings: { music: 0.7, sfx: 0.9, quality: 'auto', look: 1, shake: true, lang: 'en' },
+  settings: { sfx: 0.9, quality: 'auto', look: 1, shake: true, lang: 'en' },
 });
 export const defaultLook = () => ({ fur: '#8d8794', belly: '#efe3d6', pattern: 'hooded', eyes: '#1b1420', ear: 0.5, chonk: 0.4, tail: 0.5, snout: 0.5, hat: 'none', face: 'none', neck: 'none' });
 export function load() {
