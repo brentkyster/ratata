@@ -1,9 +1,10 @@
 // Geometry + material toolkit. Static scenery is merged into one mesh per level and textured in the
 // shader (wood grain, brick, fabric, metal...) from a per-vertex material id, so a whole room is ~1 draw call.
 import * as THREE from 'three';
+import { tex } from './models.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
-export const MAT = { paint: 0, wood: 1, fabric: 2, metal: 3, stone: 4, brick: 5, tile: 6, cheese: 7, leaf: 8, asphalt: 9, planks: 10, gloss: 11, dirt: 12, card: 13, wallpaper: 14, lab: 15 };
+export const MAT = { paint: 0, wood: 1, fabric: 2, metal: 3, stone: 4, brick: 5, tile: 6, cheese: 7, leaf: 8, asphalt: 9, planks: 10, gloss: 11, dirt: 12, card: 13, wallpaper: 14, lab: 15, table: 16, velvet: 17, moss: 18, oldbrick: 19 };
 
 let noiseTex;
 export function getNoise() {
@@ -22,40 +23,31 @@ export function getNoise() {
 }
 
 let uber; export const shaderFlags = { bump: true };
+// Per material: tile size in world units, how much of the level's colour survives, relief, roughness scale.
+const LOOK = ['6.,.62,.8,1.', '3.2,.7,.7,.85', '1.5,.72,1.,1.', '3.,.35,.6,1.', '5.,.5,1.,1.', '4.6,.62,1.2,1.', '5.2,.6,1.,.75', '3.4,.8,1.1,.8', '2.6,.7,1.2,1.', '7.,.4,1.,1.', '7.,.62,.9,.7', '4.,.75,.35,1.', '4.5,.6,1.3,1.', '3.,.65,.7,1.', '4.5,.6,1.,1.', '3.4,.5,.9,.7', '5.,.7,.6,.6', '2.4,.8,1.,1.', '4.6,.7,1.3,1.', '5.,.6,1.2,1.'];
 export function uberMaterial() {
   if (uber) return uber;
   uber = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0 });
   uber.onBeforeCompile = (s) => {
-    s.uniforms.uNoise = { value: getNoise() };
+    s.uniforms.uNoise = { value: getNoise() }; s.uniforms.uCol = { value: tex.color }; s.uniforms.uSurf = { value: tex.surface };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float mat; varying float vMat; varying vec3 vLP; varying vec3 vLN;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMat = mat; vLP = position; vLN = normal;');
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMat = mat; vLP = position; vLN = normal;\n#ifdef USE_INSTANCING\nvLP *= vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));\n#endif');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      uniform sampler2D uNoise; varying float vMat; varying vec3 vLP; varying vec3 vLN; float gRough = 1.; float gMetal = 0.; float gH = 0.;
-      float line(float x, float w){ float f = abs(fract(x) - .5); float a = fwidth(x) * 1.2; return smoothstep(.5 - w - a, .5 - w + a, f) * clamp(1.6 - a * 5., 0., 1.); }
-      float hash(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 4371.7); }`)
+      precision highp sampler2DArray; uniform sampler2D uNoise; uniform sampler2DArray uCol, uSurf; varying float vMat; varying vec3 vLP; varying vec3 vLN; float gRough = 1., gMetal = 0.; vec2 gN = vec2(0.), gUx, gUy;
+      const vec4 LK[20] = vec4[20](${LOOK.map((l) => `vec4(${l})`).join(',')});`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-      { vec3 an = abs(vLN); vec2 p = an.y > .6 ? vLP.xz : (an.x > an.z ? vLP.zy : vLP.xy); int m = int(vMat + .5); vec3 c = diffuseColor.rgb;
-        vec3 n1 = texture2D(uNoise, p * .06).rgb; float mott = n1.r - .5;
-        if (m == 1) { vec2 q = an.y > .6 ? p.yx : p; vec3 g = texture2D(uNoise, vec2(q.x * .55, q.y * .035) + n1.rg * .06).rgb; float r = sin((q.x * 5. + g.r * 9.) ) * .5 + .5; gH = g.g * .4 + r * .3; c *= .74 + g.g * .42 + r * .12; gRough = .62 + g.g * .2; }
-        else if (m == 2) { float w = sin(p.x * 46.) * sin(p.y * 46.); vec3 g = texture2D(uNoise, p * .9).rgb; gH = w * .5 + g.b * .8; c *= .82 + w * .07 + g.g * .3; gRough = 1.; }
-        else if (m == 3) { float g = texture2D(uNoise, vec2(p.x * .05, p.y * 2.2)).g; c *= .86 + g * .25; gRough = .28 + g * .2 + n1.r * .1; gMetal = .85; }
-        else if (m == 4) { vec3 g = texture2D(uNoise, p * .5).rgb; c *= .74 + g.g * .35 + mott * .35; gH = g.g; gRough = .95; }
-        else if (m == 5) { vec2 b = p * vec2(.62, 1.25); b.x += step(1., mod(b.y, 2.)) * .5; float ml = max(line(b.x, .035), line(b.y, .07)); float h = hash(floor(b)); vec3 g = texture2D(uNoise, p * .7).rgb; c = mix(c * (.68 + h * .42 + g.g * .22), vec3(.32, .3, .3), ml); gH = (1. - ml) * 1.6 + g.g * .6; gRough = .95; }
-        else if (m == 6) { vec2 b = p * .4; float ml = max(line(b.x, .018), line(b.y, .018)); vec2 id = floor(b); float ck = mod(id.x + id.y, 2.); float h = hash(id); c = mix(c * mix(1., .34 , ck) * (.93 + h * .1 + mott * .18), vec3(.16,.15,.15), ml); gH = (1. - ml) * 1.2; gRough = mix(.24 + n1.g * .3, .95, ml); }
-        else if (m == 7) { vec3 g = texture2D(uNoise, p * .16).rgb; float hole = smoothstep(.36, .28, g.r); c = mix(c * (.9 + n1.g * .2), c * vec3(.72, .55, .28), hole); gH = -hole * 2.; gRough = .5; }
-        else if (m == 8) { vec3 g = texture2D(uNoise, p * .8).rgb; c *= .6 + g.g * .75; gH = g.g; gRough = .85; }
-        else if (m == 9) { vec3 g = texture2D(uNoise, p * 1.7).rgb; vec3 l = texture2D(uNoise, p * .021).rgb; float crack = smoothstep(.012, .0, abs(texture2D(uNoise, p * .045 + .37).r - .5)); float wet = smoothstep(.55, .66, l.r); c *= .82 + g.b * .3 + mott * .3; c *= 1. - crack * .5; c = mix(c, c * .5, wet); gH = g.b * .5 * (1. - wet); gRough = mix(.92, .12, wet); }
-        else if (m == 10) { vec2 b = vec2(p.x * .5, p.y * .1); float row = floor(b.x); b.y += hash(vec2(row, 3.)) * 5.; float ml = max(line(p.x * .5, .012), line(b.y, .004)); float h = hash(vec2(row, floor(b.y))); vec3 g = texture2D(uNoise, vec2(p.x * .7 + h * 3., p.y * .04)).rgb; c *= (.66 + h * .34 + g.g * .34); c *= 1. - ml * .75; gH = g.g * .5 - ml * 2.; gRough = .42 + g.g * .35; }
-        else if (m == 11) { gRough = .16; }
-        else if (m == 12) { vec3 g = texture2D(uNoise, p * .33).rgb; vec3 g2 = texture2D(uNoise, p * 1.3).rgb; c *= .55 + g.g * .55 + g2.b * .3; gH = g.g * 2. + g2.b; gRough = 1.; }
-        else if (m == 13) { float g = texture2D(uNoise, p * vec2(.4, 1.4)).g; float cor = sin(p.x * 30.) * .02; c *= .85 + g * .24 + cor; gRough = .95; gH = g * .4; }
-        else if (m == 14) { float st = step(.5, fract(p.x * .28)); vec2 d = vec2(p.x * .28 * 2., p.y * .3); d.y += floor(d.x) * .5; float dot_ = smoothstep(.2, .16, length(fract(d) - .5)); c *= mix(1., .86, st) * (.93 + mott * .22); c = mix(c, c * 1.5 + .03, dot_ * .55); gRough = .93; }
-        else if (m == 15) { vec2 b = p * .3; float ml = max(line(b.x, .01), line(b.y, .01)); c *= (.95 + mott * .12) * (1. - ml * .35); gRough = .2 + n1.g * .15; }
-        else { c *= .94 + mott * .22; gRough = .6 + n1.g * .15; }
-        diffuseColor.rgb = c; }`)
+      { vec3 an = abs(vLN), X = dFdx(vLP), Y = dFdy(vLP); vec2 p, a, b; if (an.y > .6) { p = vLP.xz; a = X.xz; b = Y.xz; } else if (an.x > an.z) { p = vLP.zy; a = X.zy; b = Y.zy; } else { p = vLP.xy; a = X.xy; b = Y.xy; }
+        int m = int(vMat + .5); vec4 k = LK[m]; vec3 v = diffuseColor.rgb; float l = dot(v, vec3(.2126, .7152, .0722)); v = mix(vec3(l), v, k.y); v = min(v, vec3(.86)) * .9;
+        if (m == 10 && an.y > .6) { p = p.yx; a = a.yx; b = b.yx; } vec2 q = p / k.x; gUx = a / k.x; gUy = b / k.x; float L = float(m);
+        vec3 t = textureGrad(uCol, vec3(q, L), gUx, gUy).rgb * 2., s = textureGrad(uSurf, vec3(q, L), gUx, gUy).rgb; vec3 n1 = texture2D(uNoise, p * .035).rgb;
+        gN = (s.xy * 2. - 1.) * k.z; gRough = s.z * k.w; v *= t * (.86 + n1.r * .3);
+        if (m == 3) { gMetal = .9; gRough = s.z + n1.g * .12; v = v * .8 + .06; }
+        else if (m == 7) { vec3 g = texture2D(uNoise, p * .16).rgb; float hole = smoothstep(.34, .29, g.r); v *= mix(vec3(1.), vec3(.6, .45, .28), hole); gRough = .42 + s.z * .2; v += vec3(.05, .025, .0); }
+        else if (m == 9) { float wet = smoothstep(.53, .64, texture2D(uNoise, p * .021).r); v *= 1. - wet * .5; gRough = mix(gRough, .07, wet); gN *= 1. - wet * .85; }
+        diffuseColor.rgb = v; }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(gRough, .05, 1.);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMetal;')
-      .replace('#include <normal_fragment_maps>', shaderFlags.bump ? `{ vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition); float hx = dFdx(gH), hy = dFdy(gH); vec3 r1 = cross(dpy, normal), r2 = cross(normal, dpx); float det = dot(dpx, r1); vec3 gr = sign(det) * (hx * r1 + hy * r2); normal = normalize(abs(det) * normal - gr * .02 * clamp(1.4 - length(vViewPosition) * .03, 0., 1.)); }` : '');
+      .replace('#include <normal_fragment_maps>', shaderFlags.bump ? `{ vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition), N = normal, r1 = cross(q1, N), r0 = cross(N, q0); vec3 T = r1 * gUx.x + r0 * gUy.x, B = r1 * gUx.y + r0 * gUy.y; float det = max(dot(T, T), dot(B, B)), sc = det == 0. ? 0. : inversesqrt(det); normal = normalize(T * gN.x * sc + B * gN.y * sc + N); }` : '');
   };
   uber.customProgramCacheKey = () => 'uber' + shaderFlags.bump;
   return uber;
@@ -64,13 +56,15 @@ export function resetUber() { uber?.dispose(); uber = null; }
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color(), _n3 = new THREE.Matrix3(), _v = new THREE.Vector3();
 
+// Real paint, cloth and wood are far less vivid than hex codes. Pull every surface colour towards nature.
+const _h = {}; export const natural = (c, mat = 0) => { c.getHSL(_h); const cap = [0.42, 0.5, 0.42, 0.2, 0.22, 0.5, 0.3, 0.8, 0.42, 0.14, 0.5, 0.5, 0.45, 0.45, 0.3, 0.12, 0.5, 0.5, 0.4, 0.5][mat] ?? 0.45; const dark = _h.l < 0.3 ? 1 : mat === 7 ? 0.86 : 0.8; return c.setHSL(_h.h, Math.min(_h.s * 0.62, cap), Math.min(0.78, _h.l * dark)); };
 export class Builder {
   constructor() { this.parts = []; this.glows = []; }
   // y is the BOTTOM for box/cyl/cone helpers, centre for add().
   add(geo, color, x, y, z, { mat = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1, ao = 0.25, glow = false, order } = {}) {
     if (order) _e.set(rx, ry, rz, order); else _e.set(rx, ry, rz, 'YXZ');
     const m = new THREE.Matrix4().compose(_p.set(x, y, z), _q.setFromEuler(_e), _s.set(sx, sy, sz));
-    (glow ? this.glows : this.parts).push({ geo: geo.index ? geo.toNonIndexed() : geo, m, c: new THREE.Color(color), mat, ao });
+    (glow ? this.glows : this.parts).push({ geo: geo.index ? geo.toNonIndexed() : geo, m, c: glow ? new THREE.Color(color) : natural(new THREE.Color(color), mat), mat, ao });
     return this;
   }
   box(w, h, d, color, x, y, z, o = {}) {
@@ -111,7 +105,7 @@ export class Builder {
     this.parts = []; this.glows = []; return g;
   }
 }
-export const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+export const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true });
 
 let haloTex;
 export function halo(color, size, opacity = 0.6) {
@@ -119,14 +113,14 @@ export function halo(color, size, opacity = 0.6) {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, color, opacity, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); s.scale.setScalar(size); return s;
 }
 // Text painted on a plane: shop signs, labels, paperwork.
-export function sign(text, { w = 4, h = 1.5, bg = '#fff', fg = '#222', font = 'Chango', size = 0.55, glow = false, align = 'center' } = {}) {
+export function sign(text, { w = 4, h = 1.5, bg = '#fff', fg = '#222', font = 'Anton', size = 0.55, glow = false, align = 'center' } = {}) {
   const c = document.createElement('canvas'), px = 256; c.width = Math.round((px * w) / Math.max(w, h) * 2); c.height = Math.round((px * h) / Math.max(w, h) * 2);
   const x = c.getContext('2d'); if (bg) { x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); }
   x.fillStyle = fg; x.textAlign = align; x.textBaseline = 'middle'; const lines = String(text).split('\n'); let fs = (c.height * size) / lines.length; x.font = `${fs}px ${font}, sans-serif`;
   const mw = Math.max(...lines.map((l) => x.measureText(l).width)); if (mw > c.width * 0.9) { fs *= (c.width * 0.9) / mw; x.font = `${fs}px ${font}, sans-serif`; }
   lines.forEach((l, i) => x.fillText(l, align === 'left' ? c.width * 0.06 : c.width / 2, c.height / 2 + (i - (lines.length - 1) / 2) * fs * 1.2));
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  const M = glow ? THREE.MeshBasicMaterial : THREE.MeshLambertMaterial;
+  const M = glow ? THREE.MeshBasicMaterial : THREE.MeshLambertMaterial; if (!glow && bg) { x.globalCompositeOperation = 'multiply'; for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(90,70,45,${Math.random() * 0.09})`; x.beginPath(); x.arc(Math.random() * c.width, Math.random() * c.height, Math.random() * 26, 0, 7); x.fill(); } x.fillStyle = 'rgb(214,200,178)'; x.fillRect(0, 0, c.width, c.height); t.needsUpdate = true; }
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new M({ map: t, transparent: !bg }));
 }
 // Smooth tube through elliptical rings. Used for every animal body part.

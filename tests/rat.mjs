@@ -1,0 +1,9 @@
+// Dev helper: close-ups of the rat. node tests/rat.mjs
+import { createRequire } from 'module'; import { preview } from 'vite';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const srv = await preview({ preview: { port: 0 }, logLevel: 'silent' }), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: 640, height: 480 } }); p.on('pageerror', (e) => console.log('ERR', e.message));
+await p.addInitScript(() => localStorage.setItem('ratata-save-v1', JSON.stringify({ v: 1, introSeen: true, profile: { name: 'Bot', trait: 'greedy', dream: 'nap', look: {} }, settings: { quality: 'high' } })));
+await p.goto(srv.resolvedUrls.local[0] + '?debug'); await p.waitForFunction(() => window.__g?.world && !__g.swapping); await p.evaluate(() => __g.goCreator()); await p.waitForTimeout(1500);
+const V = [[{ neck: 'scarf' }, 0, 3, 0], [{ neck: 'bow', hat: 'top', face: 'round', pattern: 'mask' }, 0.5, 2.4, 1], [{ hat: 'crown', neck: 'tie', face: 'shades', pattern: 'stripe', fur: '#b5623b' }, 0.6, 2.2, 0], [{ hat: 'prop', chonk: 1, ear: 1, pattern: 'patches', fur: '#3a3340' }, 1.57, 3, 0], [{ run: 6, neck: 'cape' }, 1.57, 3, 0], [{ run: 9 }, 2.6, 3, 0]];
+for (let i = 0; i < V.length; i++) { await p.evaluate(([l, a, d, st]) => { const g = __g, t = g.scene3, r = t.rat; g.ui.layer.replaceChildren(); r.setLook(l); t.update = () => {}; r.speed = l.run || 0; r.wantStand = st; for (let k = 0; k < 50; k++) r.pose(1 / 60); r.root.rotation.y = 0; g.camera.position.set(Math.sin(a) * d * 1.7, 1.5 + d * 0.2, Math.cos(a) * d * 1.7); g.camera.lookAt(0, st ? 1.4 : 0.85, 0); g.camera.updateMatrixWorld(); g.world.look.focus = d * 1.7; }, V[i]); await p.waitForTimeout(700); await p.screenshot({ path: `tests/shots/rat-${i}.png` }); }
+await b.close(); await srv.close(); process.exit(0);

@@ -11,7 +11,7 @@ export const UPGRADES = [
 ];
 
 export const ABILITIES = [
-  { id: 'dash', name: 'Panic Dash', icon: 'dash', cost: 60, key: 'Shift', fx: 'A burst of speed that smashes crates and dodges paws', pitch: 'Fear, but with good posture.' },
+  { id: 'dash', name: 'Double Dash', icon: 'dash', cost: 60, key: 'Shift', fx: 'Dash twice in a row before you need a rest', pitch: 'The second one is for the cat.' },
   { id: 'double', name: 'Air Scurry', icon: 'wing', cost: 120, key: 'Space, twice', fx: 'Jump again in mid-air', pitch: 'Physics was not consulted.' },
   { id: 'gas', name: 'Biological Weapon', icon: 'gas', cost: 150, key: 'F', fx: 'A cheese cloud that stuns cats, robots and colleagues', pitch: 'Banned in nine countries and one lift.' },
   { id: 'glide', name: 'Ear Glide', icon: 'ear', cost: 200, key: 'Hold Space', fx: 'Hold jump while falling to drift on your enormous ears', pitch: 'The warranty is void above two metres.' },
@@ -39,22 +39,28 @@ export const EYES = ['#1b1420', '#b0203a', '#2f6bd8', '#2f9b5b', '#7a3fc0'];
 export const PATTERNS = [['solid', 'Plain'], ['hooded', 'Hooded'], ['patches', 'Patches'], ['mask', 'Bandit'], ['stripe', 'Stripe'], ['socks', 'Socks']];
 
 export const TRAITS = [
-  { id: 'anxious', name: 'Anxious', fx: '8% faster. Nerves fill 25% faster.', line: 'I have already imagined how this goes wrong.' },
-  { id: 'greedy', name: 'Greedy', fx: '10% more coins.', line: 'It is not hoarding if it is organised.' },
-  { id: 'deluded', name: 'Delusional', fx: 'Nerves fill 35% slower.', line: 'I am, technically, a small horse.' },
-  { id: 'dramatic', name: 'Dramatic', fx: 'One extra heart.', line: 'Tell my story. Make me taller.' },
+  { id: 'anxious', name: 'Anxious', fx: '8% faster. Nerves fill 25% faster.' },
+  { id: 'greedy', name: 'Greedy', fx: '10% more coins.' },
+  { id: 'deluded', name: 'Delusional', fx: 'Nerves fill 35% slower.' },
+  { id: 'dramatic', name: 'Dramatic', fx: 'One extra heart.' },
 ];
 export const DREAMS = [
-  { id: 'rich', name: 'Get filthy rich', line: 'filthy: done. Rich: pending.' },
-  { id: 'love', name: 'Find true love', line: 'someone with a warm nose and low standards.' },
-  { id: 'chef', name: 'Become a chef', line: 'legally distinct from any other rat.' },
-  { id: 'nap', name: 'One good nap', line: 'eleven minutes. Uninterrupted. That is all.' },
+  { id: 'rich', name: 'Get filthy rich' },
+  { id: 'love', name: 'Find true love' },
+  { id: 'chef', name: 'Become a chef' },
+  { id: 'nap', name: 'One good nap' },
 ];
 const N1 = ['Sir', 'Lady', 'Big', 'Uncle', 'Professor', 'DJ', 'Little', 'Baron', 'Agent', 'Saint', 'Dr.', 'Captain'];
 const N2 = ['Nibbles', 'Crumbsworth', 'Squeakspeare', 'Gnawbert', 'Parmesan', 'Pip', 'Ratrick', 'Scabigail', 'Whiskerton', 'Brie', 'Munch', 'Cheddarina', 'Gouda', 'Scurry', 'Biscuit'];
 export const randomName = () => (Math.random() < 0.65 ? N1[(Math.random() * N1.length) | 0] + ' ' : '') + N2[(Math.random() * N2.length) | 0];
 
 export const GOALS = [
+  { id: 'roach30', name: 'Pest control', text: 'Squash 30 roaches', stat: 'roaches', n: 30, pay: 80 },
+  { id: 'combo40', name: 'On a roll', text: 'Reach a 40 hit combo', stat: 'combo', n: 40, pay: 120 },
+  { id: 'frenzy5', name: 'Rabid', text: 'Start 5 frenzies', stat: 'frenzies', n: 5, pay: 90 },
+  { id: 'dodge10', name: 'Nerves of steel', text: 'Dodge 10 hits with a dash', stat: 'dodges', n: 10, pay: 80 },
+  { id: 'run500', name: 'Night runner', text: 'Run 500 m in one night run', stat: 'run', n: 500, pay: 100 },
+  { id: 'run1500', name: 'Never caught', text: 'Run 1500 m in one night run', stat: 'run', n: 1500, pay: 300 },
   { id: 'coins100', name: 'Pocket change', text: 'Pick up 100 coins', stat: 'coinsPicked', n: 100, pay: 40 },
   { id: 'coins500', name: 'Suspicious wealth', text: 'Pick up 500 coins', stat: 'coinsPicked', n: 500, pay: 150 },
   { id: 'cheese10', name: 'A balanced diet', text: 'Eat 10 pieces of cheese', stat: 'cheese', n: 10, pay: 40 },
@@ -75,7 +81,7 @@ export const GOALS = [
 
 export const CHAPTERS = [
   { id: 'kitchen', n: 1, name: 'Midnight Kitchen', age: 'Pup', blurb: 'Steal your first cheese. Do not become a stain.', pay: 60, stars: ['Get home', 'Eat every bonus crumb of cheese', 'No deaths'], bg: '#2c5a6b' },
-  { id: 'living', n: 2, name: 'Performance Review', age: 'Teenager', blurb: 'The cat has paperwork. You want it.', pay: 80, stars: ['Escape the living room', 'Eat every bonus crumb of cheese', 'Never get swatted'], bg: '#7a3b52' },
+  { id: 'living', n: 2, name: 'The Jewel Heist', age: 'Teenager', blurb: 'Three jewels, one cat, and a very soft sofa.', pay: 80, stars: ['Escape the living room', 'Eat every bonus crumb of cheese', 'Never get swatted'], bg: '#7a3b52' },
   { id: 'race', n: 3, name: 'The Rat Race', age: 'Graduate', blurb: 'Commute to work against five rats in ties.', pay: 90, stars: ['Get to work', 'Finish in the top 3', 'Finish first'], bg: '#c25b2e' },
   { id: 'sewer', n: 4, name: 'Sewer Rapids', age: 'Adult', blurb: 'A pizza box is a boat if you believe in it.', pay: 100, stars: ['Reach the lab outflow', 'Collect 60 coins', 'Never touch the crocodile'], bg: '#2f6a4a' },
   { id: 'lab', n: 5, name: 'Voluntary Trial', age: 'Mid-life', blurb: 'They promised snacks and signed consent.', pay: 120, stars: ['Reach the serum', 'Eat every bonus crumb of cheese', 'No deaths'], bg: '#3f5fa8' },

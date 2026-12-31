@@ -1,5 +1,43 @@
 # Credits
 
+## 3D models
+
+From [Sketchfab](https://sketchfab.com) by way of [Objaverse](https://objaverse.allenai.org), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). All were simplified, resized and repacked; some were rigged or recoloured.
+
+| Model | Made by |
+|---|---|
+| Cat v1.0 | rhcreations |
+| Crocodile Rig | ltorrance |
+| Cocroach | chervinin |
+| pigeon - 3dModel - Free | velvel |
+| Smart ForTwo w451 Low poly model | Daniel Zhabotinsky |
+| Generic Japan pickup - Low poly model | Daniel Zhabotinsky |
+| 2008 Baird Silver Coronet Taxicab | Andrew Duong |
+| Karosa C734 | Jan Bláha |
+| Garbage Truck | iedalton |
+| MOTO AFRICA 1938 low poly | uchronia |
+| Wiesel 2 Ozelot Anti-Air Unit Tank | Aditya Graphical |
+| Trotter Fly chopper copter | harway |
+| Fire Hydrant (Low Poly) | Berk Gedik |
+| Wood Shipping Box | macriciox |
+| Old frying pan | Irina.Tuchna |
+| (Game Ready Free) Bread Loaf | Igrodev CG |
+| A slice of pizza | Aaron XR Dev |
+| Vintage Style Kettle | AardwolfDigital |
+| old_leather_armchair | VoGAn |
+| Floor Lamp | bilgehan.korkmaz |
+| Vintage TV Free | donnichols |
+| Trash can | Holydust |
+| Old Fridge | sergeilihandristov |
+| Modern Couch | Smitty__Werben |
+| Milk | BunnyGame |
+
+The rat is "Street Rat" from [Poly Haven](https://polyhaven.com), CC0. It was given bones, fur and adjustable proportions here.
+
+## Surfaces and light
+
+Materials and captured light (HDRIs) are from [Poly Haven](https://polyhaven.com), CC0.
+
 ## Sound effects
 
 All recordings are CC0 (public domain), so no credit is required. Thank you anyway:
@@ -16,4 +54,4 @@ Collected from [free-sfx-library](https://github.com/Robj1925/free-sfx-library),
 
 ## Fonts
 
-Chango and Grandstander, SIL Open Font License.
+Anton and Barlow Semi Condensed, SIL Open Font License.

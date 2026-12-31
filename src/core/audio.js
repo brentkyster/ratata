@@ -27,15 +27,13 @@ export class Audio {
   }
   setVol(v) { this.vol = v; if (this.bus) this.bus.gain.setTargetAtTime(v * v * 1.6, this.ctx.currentTime, 0.03); }
 
-  sfx(name, v = 1) {
+  sfx(name, v = 1, pr = 1) {
     const T = TAKES[name], c = this.ctx; if (!T || !this.buf || !c || c.state !== 'running' || this.vol <= 0) return;
     const t = c.currentTime, since = t - (this.last[name] ?? -9); if (since < (REST[name] ?? 0.03) || this.live >= MAX) return; this.last[name] = t;
     // never the same take twice in a row
     let k = Math.floor(Math.random() * T.length); if (T.length > 1 && k === this.take[name]) k = (k + 1) % T.length; this.take[name] = k;
     let rate = 1 + (Math.random() * 2 - 1) * (WOBBLE[name] ?? 0.05), gain = 1; if (PITCHED[name]) rate *= v; else gain = v;
-    if (name === 'coin') { this.run = since < 0.6 ? Math.min(this.run + 1, 10) : 0; rate *= 1 + this.run * 0.025; } // a row of coins climbs a little
+    if (name === 'coin') { this.run = since < 0.6 ? Math.min(this.run + 1, 10) : 0; rate *= 1 + this.run * 0.025; } rate *= pr; // a row of coins climbs a little
     const s = c.createBufferSource(), g = c.createGain(), [at, len] = T[k]; s.buffer = this.buf; s.playbackRate.value = rate; g.gain.value = gain; s.connect(g); g.connect(this.bus); this.live++; s.onended = () => { this.live--; g.disconnect(); }; s.start(t, at + this.lag, len);
   }
-  // One short sound per line of dialogue, by who is talking.
-  speak(who, pitch = 1) { if (/^(Brian|The cheese)$/.test(who)) this.sfx('brian'); else if (/^(You|Mum|Kevin|Your love)$/.test(who)) this.sfx('voice', pitch < 1 ? 0.85 : 1); else if (who === 'Gerald') this.sfx('purrp'); else this.sfx('page', 0.7); }
 }

@@ -1,7 +1,7 @@
 const KEY = 'ratata-save-v1';
 export const fresh = () => ({
   v: 1, profile: null, coins: 0, up: {}, ab: {}, owned: {}, chapters: {}, unlocked: 1, goals: {}, flags: {}, events: [],
-  stats: { coinsPicked: 0, coinsEarned: 0, cheese: 0, chewed: 0, deaths: 0, faints: 0, climbed: 0, jumps: 0, traps: 0, shifts: 0, sleeps: 0, stars: 0 },
+  stats: { coinsPicked: 0, coinsEarned: 0, cheese: 0, chewed: 0, deaths: 0, faints: 0, climbed: 0, jumps: 0, traps: 0, shifts: 0, sleeps: 0, stars: 0, roaches: 0, combo: 0, frenzies: 0, dodges: 0, run: 0, runs: 0 },
   needs: { belly: 80, teeth: 20 }, age: 1, gen: 1, ancestors: [], mineAt: 0, daily: '', introSeen: false, tips: {},
   settings: { sfx: 0.9, quality: 'auto', look: 1, shake: true, lang: 'en' },
 });

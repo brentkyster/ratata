@@ -1,0 +1,8 @@
+// Dev helper: night run in motion with an auto-steering rat. node tests/runlook.mjs [laptop|phone]
+import { createRequire } from 'module'; import { preview } from 'vite';
+const { chromium } = createRequire(import.meta.url)('playwright'), dev = process.argv[2] || 'laptop';
+const srv = await preview({ preview: { port: 0 }, logLevel: 'silent' }), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage(dev === 'phone' ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 } : { viewport: { width: 960, height: 540 } }); p.on('pageerror', (e) => console.log('ERR', e.message));
+await p.addInitScript(() => localStorage.setItem('ratata-save-v1', JSON.stringify({ v: 1, introSeen: true, tips: { home: 1 }, profile: { name: 'Bot', trait: 'greedy', dream: 'nap', look: { fur: '#6b5a4c' } }, settings: { quality: 'high' } })));
+await p.goto(srv.resolvedUrls.local[0] + '?debug'); await p.waitForFunction(() => window.__g?.world && !__g.swapping); await p.evaluate(() => __g.rush()); await p.waitForTimeout(1500);
+const T = [2, 5, 9, 14, 20, 27]; for (let i = 0; i < T.length; i++) { await p.evaluate((n) => { const g = __g, L = g.level, d = g.draw; g.draw = () => {}; while (L.t0 === undefined ? (L.t0 = 0, 1) : L.t0 < n) { g.player.hp = 3; L.t0 += 1 / 60; if (L.hole(-L.d - 3) || Math.random() < 0.01) g.input.press('jump'); g.input.joy = { x: Math.sin(L.t0) * 0.7, y: 0 }; g.step(1 / 60); g.input.release('jump'); } g.draw = d; }, T[i]); await p.waitForTimeout(150); await p.screenshot({ path: `tests/shots/run-${dev}-${i}.png` }); }
+await b.close(); await srv.close(); process.exit(0);

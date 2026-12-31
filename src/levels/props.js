@@ -1,5 +1,8 @@
 // Household props shared by the indoor chapters. Sizes are rat-relative: a counter is nine rats tall.
 import { MAT, sign, rng } from '../world/kit.js';
+import { model } from '../world/models.js';
+// A scanned object, scaled to a height, with a matching solid box.
+export function put(w, name, x, y, z, h, { ry = 0, solid = 1, shrink = 0.92, tint, cast } = {}) { const g = model(name, { tint, cast }), [a, b, c] = g.userData.size, s = h / b; g.scale.setScalar(s); g.rotation.y = ry; w.add(g, x, y, z); if (solid) w.col(a * s * shrink, h * shrink, c * s * shrink, x, y, z, { ry }); return g; }
 export function chair(w, x, z, ry = 0, c = '#c98a4a', cush = '#f2402f') {
   const co = Math.cos(ry), s = Math.sin(ry), P = (a, d) => [x + a * co + d * s, z - a * s + d * co]; for (const a of [-1.9, 1.9]) for (const d of [-1.9, 1.9]) { const [px, pz] = P(a, d); w.cyl(0.26, d < 0 ? 10.5 : 4.4, c, px, 0, pz, { mat: MAT.wood }); }
   w.box(4.6, 0.45, 4.6, c, x, 4.4, z, { ry, mat: MAT.wood }); const b = P(0, 0); w.b.box(4.1, 0.4, 4.1, cush, b[0], 4.8, b[1], { ry, mat: MAT.fabric, r: 0.18 }); w.col(4.1, 0.3, 4.1, x, 4.85, z, { ry }); for (const y of [6.6, 8.2, 9.7]) { const [px, pz] = P(0, -1.9); w.b.box(3.8, 0.6, 0.28, c, px, y, pz, { ry, mat: MAT.wood }); }
