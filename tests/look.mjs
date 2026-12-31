@@ -14,7 +14,7 @@ for (const sc of scenes) {
   else if (n === 'creator') { await p.evaluate(() => __g.goCreator()); await p.waitForTimeout(1500); await shot('creator'); }
   else if (n === 'intro') { await p.evaluate(() => __g.goIntro()); await p.waitForTimeout(1500); let t = 0; for (const T of (a || '3-9.8-14-20.5-23.5-27-32.4-33.8-35.3-37.5-42-46').split('-').map(Number)) { await p.evaluate((T) => { const g = __g; g.draw = () => {}; while (g.scene3.t < T) g.step(1 / 30); delete g.draw; }, T); await shot('intro-' + T); } }
   else if (n === 'hub') { await p.evaluate(() => __g.goHub()); await p.waitForTimeout(1500); await run(2); await shot('hub'); }
-  else if (['chapters', 'shop', 'goals', 'wheel', 'settings', 'account', 'pauseMenu'].includes(n)) { await p.evaluate((n) => __g.ui[n](), n); await shot(n); await p.evaluate(() => __g.ui.closeSheet()); }
+  else if (['chapters', 'shop', 'goals', 'wheel', 'settings', 'account', 'pauseMenu', 'credits'].includes(n)) { await p.evaluate((n) => __g.ui[n](), n); await shot(n); await p.evaluate(() => __g.ui.closeSheet()); }
   else { await p.evaluate((n) => { n === 'rush' ? __g.rush() : __g.play(n); }, n); await p.waitForTimeout(2600); await run(1.5); if (process.env.START) await shot(n + '-start'); await p.waitForTimeout(1600); await run(2); await shot(n + '-go'); console.log(n, await p.evaluate(() => JSON.stringify(__g.renderer.info.render))); }
 }
 await b.close(); await srv.close(); process.exit(0);
