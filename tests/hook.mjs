@@ -1,0 +1,10 @@
+// Checks tail swings with real key presses: grab a hook, press Space, fly off. Usage: node tests/hook.mjs
+import { createRequire } from 'module'; import { preview } from 'vite';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const srv = await preview({ preview: { port: 0 }, logLevel: 'silent' }), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: 480, height: 270 } }); let bad = 0; p.on('pageerror', (e) => { bad++; console.log('ERR', e.message); });
+await p.addInitScript(() => localStorage.setItem('ratata-save-v1', JSON.stringify({ v: 1, introSeen: true, unlocked: 7, tips: { home: 1 }, profile: { name: 'Bot', trait: 'greedy', dream: 'nap', look: {} }, settings: { quality: 'low', sfx: 0 } })));
+await p.goto(srv.resolvedUrls.local[0] + '?debug'); await p.waitForFunction(() => window.__g?.world && !__g.swapping); await p.evaluate(() => { __g.draw = () => {}; __g.play('kitchen'); }); await p.waitForFunction(() => __g.player && __g.level?.stage === 'tut' && !__g.swapping && !__g.busy); await p.waitForTimeout(500);
+await p.evaluate(() => { const g = __g; g.level.stage = 'steal'; g.level.step = undefined; g.level.human = 99; g.player.pos.set(7, 11, -5); g.player.vel.set(0, 3, 0); g.player.grounded = false; g.player.coy = 0; g.player.gravity = 0.15; });
+const hold = () => p.evaluate(() => !!__g.player.hook), tap = async () => { await p.keyboard.down('Space'); await p.waitForTimeout(90); await p.keyboard.up('Space'); };
+await tap(); const on = await hold(); await p.evaluate(() => { __g.player.gravity = 1; }); await p.waitForTimeout(500); const still = await hold(); await tap(); const off = !(await hold()), up = await p.evaluate(() => __g.player.vel.y); console.log('grab', on, 'holds', still, 'release', off, 'lift', up.toFixed(1)); bad += !(on && still && off && up > 2);
+console.log(bad ? 'FAILED' : 'ok'); await b.close(); await srv.close(); process.exit(bad ? 1 : 0);
